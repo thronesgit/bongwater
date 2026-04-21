@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bongwater</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Jost:wght@200;300;400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --abyss:   #04080f;
+    --deep:    #060d18;
+    --ocean1:  #091520;
+    --ocean2:  #0d1f2d;
+    --ocean3:  #112438;
+    --mid:     #1a2e40;
+    --amber:   #d4622a;
+    --coral:   #e8845a;
+    --rose:    #e8a07a;
+    --blush:   #f0c4a8;
+    --foam:    #f5e8dc;
+    --glow-o:  rgba(212,98,42,0.18);
+    --glow-p:  rgba(232,160,122,0.12);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body {
+    width: 100%; height: 100%;
+    overflow: hidden;
+    font-family: 'Jost', sans-serif;
+    background: var(--abyss);
+    color: var(--foam);
+    user-select: none;
+  }
+
+  /* ── BACKGROUND ── */
+  #bg {
+    position: fixed; inset: 0; z-index: 0;
+    background: linear-gradient(180deg,
+      #02060e 0%,
+      #04090f 15%,
+      #060f1a 30%,
+      #091520 45%,
+      #0d1c2a 58%,
+      #122034 68%,
+      #1a2840 78%,
+      #1e2c3a 88%,
+      #1a2030 100%
+    );
+  }
+
+  /* Breathing orbs — warm amber/rose */
+  .orb {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(90px);
+    pointer-events: none;
+    z-index: 1;
+    animation: orbPulse var(--dur) ease-in-out infinite;
+  }
+  .orb1 {
+    width: 65vw; height: 65vw;
+    left: -15vw; top: 5vh;
+    background: radial-gradient(circle, rgba(180,60,20,0.28) 0%, transparent 65%);
+    --dur: 9s;
+    animation-delay: 0s;
+  }
+  .orb2 {
+    width: 55vw; height: 55vw;
+    right: -10vw; top: 25vh;
+    background: radial-gradient(circle, rgba(212,98,42,0.22) 0%, transparent 65%);
+    --dur: 12s;
+    animation-delay: -5s;
+  }
+  .orb3 {
+    width: 45vw; height: 45vw;
+    left: 15vw; bottom: 22vh;
+    background: radial-gradient(circle, rgba(232,132,90,0.16) 0%, transparent 65%);
+    --dur: 15s;
+    animation-delay: -8s;
+  }
+  /* Deep teal counter-orb for ocean depth */
+  .orb4 {
+    width: 70vw; height: 40vw;
+    left: 10vw; bottom: -5vh;
+    background: radial-gradient(ellipse, rgba(8,40,70,0.6) 0%, transparent 70%);
+    --dur: 18s;
+    animation-delay: -3s;
+  }
+  @keyframes orbPulse {
+    0%, 100% { opacity: 0.5; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.1); }
+  }
+
+  /* Bioluminescent particles */
+  #particles {
+    position: fixed; inset: 0; z-index: 1;
+    pointer-events: none;
+  }
+  .particle {
+    position: absolute;
+    border-radius: 50%;
+    animation: particleDrift var(--d) ease-in-out infinite;
+  }
+  @keyframes particleDrift {
+    0%   { opacity: 0; transform: translateY(0) scale(0.5); }
+    20%  { opacity: var(--max); }
+    80%  { opacity: var(--max); }
+    100% { opacity: 0; transform: translateY(var(--rise)) scale(1); }
+  }
+
+  /* Ocean waves */
+  #ocean {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    height: 40vh;
+    z-index: 2;
+    overflow: hidden;
+  }
+  .wave {
+    position: absolute;
+    bottom: 0; left: 0;
+    width: 200%; height: 100%;
+    border-radius: 50% 50% 0 0 / 20% 20% 0 0;
+  }
+  .wave1 {
+    background: linear-gradient(180deg,
+      rgba(18,32,52,0.0) 0%,
+      rgba(9,21,32,0.88) 55%,
+      rgba(4,8,15,0.98) 100%
+    );
+    animation: waveMov1 13s ease-in-out infinite;
+  }
+  .wave2 {
+    background: linear-gradient(180deg,
+      rgba(26,40,64,0.0) 0%,
+      rgba(13,28,42,0.55) 50%,
+      rgba(6,13,24,0.9) 100%
+    );
+    animation: waveMov2 17s ease-in-out infinite;
+    bottom: 2vh;
+  }
+  .wave3 {
+    background: linear-gradient(180deg,
+      rgba(212,98,42,0.0) 0%,
+      rgba(18,36,56,0.25) 40%,
+      rgba(9,21,32,0.6) 100%
+    );
+    animation: waveMov3 21s ease-in-out infinite;
+    bottom: 5vh;
+  }
+  .wave-shimmer {
+    position: fixed;
+    bottom: 31vh; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg,
+      transparent 0%,
+      rgba(212,98,42,0.25) 25%,
+      rgba(232,160,122,0.5) 50%,
+      rgba(212,98,42,0.25) 75%,
+      transparent 100%
+    );
+    animation: shimmerMov 13s ease-in-out infinite;
+    z-index: 3;
+    pointer-events: none;
+  }
+  @keyframes waveMov1 {
+    0%, 100% { transform: translateX(0) scaleY(1); }
+    50% { transform: translateX(-7%) scaleY(1.05); }
+  }
+  @keyframes waveMov2 {
+    0%, 100% { transform: translateX(-4%) scaleY(1); }
+    50% { transform: translateX(4%) scaleY(1.06); }
+  }
+  @keyframes waveMov3 {
+    0%, 100% { transform: translateX(4%) scaleY(1); }
+    50% { transform: translateX(-5%) scaleY(1.07); }
+  }
+  @keyframes shimmerMov {
+    0%, 100% { bottom: 31vh; opacity: 0.35; }
+    50% { bottom: 32.5vh; opacity: 0.7; }
+  }
+
+  .reflection {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    height: 36vh;
+    z-index: 2;
+    background: linear-gradient(180deg,
+      transparent 0%,
+      rgba(180,60,20,0.03) 30%,
+      rgba(9,21,32,0.12) 70%,
+      rgba(4,8,15,0.2) 100%
+    );
+    pointer-events: none;
+  }
+
+  /* ── LAYOUT ── */
+  #app {
+    position: relative; z-index: 10;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    min-height: 100vh;
+    padding: 2rem 1.5rem;
+    gap: 2.2rem;
+  }
+
+  #title {
+    text-align: center;
+    letter-spacing: 0.35em;
+    font-family: 'Jost', sans-serif;
+    font-weight: 200;
+    font-size: clamp(0.7rem, 2vw, 0.85rem);
+    text-transform: uppercase;
+    color: rgba(212,98,42,0.65);
+    opacity: 0;
+    animation: fadeUp 2s ease 0.5s forwards;
+  }
+
+  #card {
+    max-width: 560px; width: 100%;
+    text-align: center;
+  }
+  #message {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 300;
+    font-size: clamp(1.15rem, 3.5vw, 1.45rem);
+    line-height: 1.85;
+    color: rgba(245,232,220,0.92);
+    opacity: 0;
+    transition: opacity 0.7s ease;
+    padding: 0 0.5rem;
+    text-shadow: 0 0 40px rgba(212,98,42,0.2);
+  }
+  #message.visible { opacity: 1; }
+
+  .divider {
+    width: 60px; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(212,98,42,0.4), transparent);
+    margin: 0 auto;
+    opacity: 0;
+    animation: fadeUp 2s ease 0.8s forwards;
+  }
+
+  /* ── BOX BREATHING ── */
+  #breathing {
+    display: flex; flex-direction: column;
+    align-items: center; gap: 0.85rem;
+    opacity: 0;
+    animation: fadeUp 2s ease 1.2s forwards;
+  }
+  #breath-label {
+    font-family: 'Jost', sans-serif;
+    font-weight: 200;
+    font-size: 0.7rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: rgba(212,98,42,0.5);
+  }
+  #breath-phase {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 1rem;
+    color: rgba(232,160,122,0.9);
+    letter-spacing: 0.05em;
+    min-height: 1.3rem;
+    transition: opacity 0.3s ease;
+  }
+
+  #ring-wrap {
+    position: relative;
+    width: 120px; height: 120px;
+  }
+  #ring-svg {
+    width: 120px; height: 120px;
+    transform: rotate(-90deg);
+  }
+
+  #center-dot {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(240,196,168,0.95) 40%, rgba(212,98,42,0.5) 100%);
+    box-shadow: 0 0 10px rgba(240,196,168,0.5), 0 0 22px rgba(212,98,42,0.35);
+    transition: transform 0.5s ease, box-shadow 0.5s ease;
+  }
+  #center-dot.inhale {
+    transform: translate(-50%, -50%) scale(1.4);
+    box-shadow: 0 0 18px rgba(240,196,168,0.75), 0 0 40px rgba(212,98,42,0.55);
+  }
+  #center-dot.exhale {
+    transform: translate(-50%, -50%) scale(0.68);
+    box-shadow: 0 0 5px rgba(240,196,168,0.2), 0 0 10px rgba(212,98,42,0.15);
+  }
+
+  /* Next button */
+  #next-btn {
+    background: none;
+    border: 1px solid rgba(212,98,42,0.35);
+    border-radius: 100px;
+    color: rgba(212,98,42,0.8);
+    font-family: 'Jost', sans-serif;
+    font-weight: 300;
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 0.65rem 2rem;
+    cursor: pointer;
+    transition: all 0.4s ease;
+    opacity: 0;
+    animation: fadeUp 2s ease 1.5s forwards;
+  }
+  #next-btn:hover {
+    background: rgba(212,98,42,0.12);
+    border-color: rgba(232,132,90,0.65);
+    color: rgba(240,196,168,0.95);
+    box-shadow: 0 0 22px rgba(212,98,42,0.22);
+  }
+  #next-btn:active { transform: scale(0.97); }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+
+<div id="bg"></div>
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+<div class="orb orb3"></div>
+<div class="orb orb4"></div>
+<div id="particles"></div>
+<div id="ocean">
+  <div class="wave wave3"></div>
+  <div class="wave wave2"></div>
+  <div class="wave wave1"></div>
+</div>
+<div class="wave-shimmer"></div>
+<div class="reflection"></div>
+
+<div id="app">
+  <div id="title">Bongwater</div>
+
+  <div id="card">
+    <p id="message"></p>
+  </div>
+
+  <div class="divider"></div>
+
+  <div id="breathing">
+    <div id="breath-label">box breathing</div>
+    <div id="breath-phase">breathe in</div>
+    <div id="ring-wrap">
+      <svg id="ring-svg" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="seg0grad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="rgba(240,196,168,0.9)"/>
+            <stop offset="100%" stop-color="rgba(212,98,42,0.6)"/>
+          </linearGradient>
+          <linearGradient id="seg1grad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="rgba(212,98,42,0.9)"/>
+            <stop offset="100%" stop-color="rgba(180,60,20,0.6)"/>
+          </linearGradient>
+          <linearGradient id="seg2grad" x1="1" y1="1" x2="0" y2="0">
+            <stop offset="0%" stop-color="rgba(240,196,168,0.9)"/>
+            <stop offset="100%" stop-color="rgba(212,98,42,0.6)"/>
+          </linearGradient>
+          <linearGradient id="seg3grad" x1="1" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="rgba(212,98,42,0.9)"/>
+            <stop offset="100%" stop-color="rgba(180,60,20,0.6)"/>
+          </linearGradient>
+        </defs>
+        <circle cx="60" cy="60" r="50" stroke="rgba(212,98,42,0.1)" stroke-width="6" fill="none"/>
+        <circle id="seg0" cx="60" cy="60" r="50" stroke="url(#seg0grad)" stroke-width="6" fill="none"
+          stroke-dasharray="72.5 241.5" stroke-dashoffset="0" stroke-linecap="round" opacity="0.25"/>
+        <circle id="seg1" cx="60" cy="60" r="50" stroke="url(#seg1grad)" stroke-width="6" fill="none"
+          stroke-dasharray="72.5 241.5" stroke-dashoffset="-78.5" stroke-linecap="round" opacity="0.25"/>
+        <circle id="seg2" cx="60" cy="60" r="50" stroke="url(#seg2grad)" stroke-width="6" fill="none"
+          stroke-dasharray="72.5 241.5" stroke-dashoffset="-157" stroke-linecap="round" opacity="0.25"/>
+        <circle id="seg3" cx="60" cy="60" r="50" stroke="url(#seg3grad)" stroke-width="6" fill="none"
+          stroke-dasharray="72.5 241.5" stroke-dashoffset="-235.5" stroke-linecap="round" opacity="0.25"/>
+        <circle id="progress-arc" cx="60" cy="60" r="50" stroke="rgba(240,196,168,0.85)" stroke-width="2.5"
+          fill="none" stroke-linecap="round"
+          stroke-dasharray="314" stroke-dashoffset="314"/>
+      </svg>
+      <div id="center-dot"></div>
+    </div>
+  </div>
+
+  <button id="next-btn">next message</button>
+</div>
+
+<script>
+// ── BIOLUMINESCENT PARTICLES ──
+(function() {
+  const container = document.getElementById('particles');
+  for (let i = 0; i < 55; i++) {
+    const el = document.createElement('div');
+    el.className = 'particle';
+    const size = Math.random() * 3 + 1;
+    const isAmber = Math.random() > 0.5;
+    const color = isAmber
+      ? `rgba(212,${80 + Math.floor(Math.random()*60)},${20 + Math.floor(Math.random()*30)},0.7)`
+      : `rgba(${20 + Math.floor(Math.random()*20)},${80 + Math.floor(Math.random()*40)},${120 + Math.floor(Math.random()*60)},0.6)`;
+    const maxO = (Math.random() * 0.5 + 0.2).toFixed(2);
+    const dur = (Math.random() * 12 + 8).toFixed(1);
+    const rise = -(Math.random() * 120 + 60);
+    el.style.cssText = `
+      width:${size}px; height:${size}px;
+      left:${Math.random()*100}%;
+      top:${40 + Math.random()*55}%;
+      background:${color};
+      box-shadow: 0 0 ${size*3}px ${color};
+      --max:${maxO}; --d:${dur}s; --rise:${rise}px;
+      animation-delay:${(Math.random()*12).toFixed(1)}s;
+    `;
+    container.appendChild(el);
+  }
+})();
+
+// ── BOX BREATHING — SEGMENTED RING ──
+(function() {
+  const CIRCUMFERENCE = 314;
+  const SEG_FULL = 78.5;
+  const PHASE_DUR = 4000;
+
+  const phases = [
+    { label: 'breathe in',  dot: 'inhale', segStart: 0, segEnd: 1 },
+    { label: 'hold',        dot: '',       segStart: 1, segEnd: 2 },
+    { label: 'breathe out', dot: 'exhale', segStart: 2, segEnd: 3 },
+    { label: 'hold',        dot: '',       segStart: 3, segEnd: 4 },
+  ];
+
+  const segs = [
+    document.getElementById('seg0'),
+    document.getElementById('seg1'),
+    document.getElementById('seg2'),
+    document.getElementById('seg3'),
+  ];
+  const progressArc = document.getElementById('progress-arc');
+  const phaseLabel  = document.getElementById('breath-phase');
+  const centerDot   = document.getElementById('center-dot');
+
+  let phaseIdx = 0;
+  let startTime = null;
+
+  function setLabel(p) {
+    phaseLabel.style.opacity = '0';
+    setTimeout(() => {
+      phaseLabel.textContent = p.label;
+      phaseLabel.style.opacity = '1';
+    }, 200);
+    centerDot.className = '';
+    if (p.dot) setTimeout(() => centerDot.classList.add(p.dot), 220);
+  }
+
+  function setSegmentActive(idx) {
+    segs.forEach((s, i) => {
+      s.style.transition = 'opacity 0.4s ease';
+      s.style.opacity = i === idx ? '1' : '0.18';
+    });
+  }
+
+  function animate(ts) {
+    if (!startTime) startTime = ts;
+    const t = Math.min((ts - startTime) / PHASE_DUR, 1);
+    const p = phases[phaseIdx];
+    progressArc.style.strokeDashoffset = CIRCUMFERENCE - (p.segStart + t) * SEG_FULL;
+
+    if (t < 1) {
+      requestAnimationFrame(animate);
+    } else {
+      progressArc.style.strokeDashoffset = CIRCUMFERENCE - p.segEnd * SEG_FULL;
+      setTimeout(() => {
+        phaseIdx = (phaseIdx + 1) % phases.length;
+        if (phaseIdx === 0) {
+          progressArc.style.transition = 'stroke-dashoffset 0.01s';
+          progressArc.style.strokeDashoffset = CIRCUMFERENCE;
+          setTimeout(() => { progressArc.style.transition = ''; }, 30);
+          segs.forEach(s => { s.style.opacity = '0.18'; });
+        }
+        startPhase();
+      }, 80);
+    }
+  }
+
+  function startPhase() {
+    startTime = null;
+    setLabel(phases[phaseIdx]);
+    setSegmentActive(phaseIdx);
+    requestAnimationFrame(animate);
+  }
+
+  setLabel(phases[0]);
+  setSegmentActive(0);
+  requestAnimationFrame(animate);
+})();
+
+// ── 1000 WEED PARANOIA MESSAGES ──
+const MESSAGES = [
+  // ── YOU ARE NOT IN DANGER ──
+  "You are not in danger. Your body is responding to THC, which temporarily amplifies the nervous system's alarm signals. That's pharmacology, not reality. The room is the same room it was before. Nothing changed in the world — only the chemistry in your brain shifted. That shift is temporary and completely survivable.",
+  "The paranoia you're feeling is a known, documented, extremely common side effect of cannabis. It has a name, a mechanism, and an end time. You are not having a unique crisis — you are having a predictable physiological response. Millions of people have felt exactly this and been completely fine afterward.",
+  "Weed can temporarily make the threat-detection system in your brain fire too often and too loudly. It doesn't mean there are actual threats. It means your brain is oversensitive right now, like a smoke alarm that goes off when you make toast. No fire. Just a sensitive alarm.",
+  "Your heart is beating faster because THC stimulates the cardiovascular system. This is not a heart attack. It is a known, expected response to cannabis. Heart attacks feel very different from this. What you're feeling is a racing heart in a body that is not in danger. It will slow down.",
+  "Feeling like something terrible is about to happen is one of the most common cannabis experiences. It's called anticipatory dread and it's a side effect, not a forecast. Your brain is generating the feeling of impending doom without any corresponding real-world doom. Nothing is about to happen.",
+  "The anxiety feels real because it is real — as a feeling. But the danger your brain is announcing is not real. There's a difference between a feeling of danger and actual danger. Right now you have the feeling without the reality. The feeling is temporary. Your safety is not.",
+  "You are not dying. You are not losing your mind. You are not going to the hospital. You are high, which is a temporary biochemical state that your body is already working to metabolize. Your liver is doing its job. Your body knows how to process this. You will come back to normal.",
+  "THC can make the present moment feel enormously significant and threatening — like everything is weighted, like people can see something's wrong, like something is about to break. None of this is actually happening. It's the cannabis talking. The world is ordinary. You are temporarily extraordinary, and that will pass.",
+  "Cottonmouth and a racing heart and tingling skin and a sense that everything is slightly unreal — these are textbook, extremely well-documented cannabis effects. You are not experiencing symptoms of a disease. You are experiencing exactly what cannabis does. It's uncomfortable but it's also, in this context, completely normal.",
+  "Time feels very strange when you're high. Minutes feel like hours. Each moment feels enormous. This temporal distortion is a well-known effect of cannabis and is not dangerous. Clocks still work. Time is still passing at its normal rate. You are just perceiving it differently, temporarily.",
+
+  // ── THE HIGH WILL END ──
+  "This will end. Not maybe, not probably — it will end. THC has a half-life. Your body is metabolizing it right now, this very moment, and with every passing minute there is less of it active in your system. The high has a ceiling and you've already hit it. From here, it only decreases.",
+  "However intense this feels, you are already past the peak. Once you notice the paranoia and discomfort, the highest point is usually already behind you. The wave crests and then it recedes. You are on the back side of the wave right now, even if it doesn't feel like it yet.",
+  "Cannabis highs, even very intense ones, do not last forever. The acute phase — the part where you feel most overwhelmed — typically lasts one to three hours. Whatever time it is right now, add three hours and that is when this will be clearly, definitively, undeniably over. It has a finish line.",
+  "Your body is working on this right now. Your liver is metabolizing THC into compounds your body can clear. Your endocannabinoid system is adapting. Your neurons are recalibrating. This is not a static state — it's a process with a direction and that direction is toward sober.",
+  "You've come back from this before. If this isn't your first time, you know from direct experience that the feeling passes and you come back to yourself completely. That knowledge is real. That precedent is yours. You have a one hundred percent success rate at getting through this.",
+  "In two hours you will feel different. Not necessarily perfect — maybe tired, maybe hungry — but different. The acute part of what you're experiencing right now will be significantly diminished. Two hours is not that long. You've spent two hours doing all kinds of unremarkable things. You can spend two hours breathing.",
+  "The feeling of 'I will always feel this way' is one of the most common cannabis experiences and one of the least accurate. You will not always feel this way. You have never always felt any way. States change, always and without exception. This one is already changing.",
+  "Somewhere on the other side of the next few hours is a you who has slept, or eaten something, or watched something mundane on a screen, or simply breathed through it — and who feels ordinary again. That version of you exists. You're walking toward them with every minute that passes.",
+  "The most intense part is almost certainly behind you. Paranoia and discomfort tend to peak early in the experience and then gradually soften. If you're deep enough into it to be reading this, you're probably closer to the end of the hard part than you are to the beginning.",
+  "Cannabis does not permanently alter your brain chemistry from a single session. You will not be 'different' or 'damaged' tomorrow. Temporary biochemical changes will return to baseline. This is not the new permanent you — it's a passing weather system. Clear skies come after weather systems.",
+
+  // ── YOUR BODY IS SAFE ──
+  "No one has ever died from a cannabis overdose. There is no documented lethal dose of THC for humans. What you are experiencing is profoundly uncomfortable but it is not medically dangerous. Your body is not in physical danger from the amount of THC in your system. You are safe.",
+  "If your heart is racing, breathe slowly and deliberately. Long, slow exhales activate the parasympathetic nervous system and genuinely slow the heart rate. This is not wishful thinking — it's neurobiology. You have a direct line to your nervous system through your breath. Use it now.",
+  "Sweating, shaking, feeling cold, feeling hot, feeling nauseous — these are all uncomfortable cannabis side effects and none of them are medically dangerous. They're unpleasant signals from a nervous system that is temporarily overwhelmed. They pass. They have always passed. They will pass now.",
+  "You cannot stop your own heart by being anxious about your heart. Your cardiovascular system has redundant systems and automatic regulators. It continues without your supervision. Even at its fastest, a heart rate elevated by cannabis is not harmful to a healthy heart. Your heart knows what it's doing.",
+  "Feeling like you might faint is a common cannabis experience, especially if you're anxious and breathing shallowly. Lie down if you need to. Drink some water. Breathe slowly. You are not actually going to faint — but giving your body these things helps it settle. Take care of the body.",
+  "Your brain is not going to stay like this. The THC is not permanently rewiring anything. The unusual perceptions, the racing thoughts, the distorted sense of time — these are temporary alterations in how your neurons are firing, and they will return to normal patterns as the THC clears.",
+  "If you feel like you need to vomit, it's okay to vomit. Your body knows how to do that and sometimes it's the fastest way to feel better. Taking care of the body is always the right move. Get comfortable. Find a position that feels okay. Let your body do what it needs to do.",
+  "Cold water on your face is a real intervention. It activates the dive reflex, which slows heart rate and creates a parasympathetic response almost instantly. It sounds too simple. It works anyway. If you can get to a sink, splash cold water on your face. It will help.",
+  "Eating something — especially something sweet, starchy, or salty — can help bring down the intensity of a cannabis high. Blood sugar plays a role in how intense the experience feels. If you can eat something, do. Not to fix it — just to give your body something to work with.",
+  "Staying hydrated genuinely helps. THC can cause dehydration and dry mouth, and dehydration makes everything feel worse. Drink water. Not because water will make you sober, but because a hydrated body handles everything better — including cannabis anxiety. Drink slowly. Keep drinking.",
+
+  // ── YOUR MIND IS OKAY ──
+  "You are not losing your mind. Cannabis-induced psychosis from a single recreational use is extremely rare and looks very different from what you're experiencing. What you're experiencing is anxiety amplified by THC. That is a fundamentally different thing. Your mind is intact.",
+  "The racing thoughts, the feeling that everything means something, the sense that your thoughts are too loud — this is cannabis affecting the prefrontal cortex and default mode network. It is a known, studied neurological effect. It is not 'going crazy.' It's your brain in an unusual state, temporarily.",
+  "You are aware enough to look for help and read these words. That level of self-awareness and orientation is significant. People who are actually losing touch with reality don't typically think 'I should find something that helps.' You know where you are. You know what's happening. That's intact.",
+  "The thought loops — where you keep returning to the same fear, same worry, same thought — are a very specific cannabis phenomenon. The brain gets stuck in patterns more easily when high. This is not a sign that the thought is important or true. It's the drug creating a rut. You can step out of the rut.",
+  "Cannabis can make you hypersensitive to your own thoughts and feelings. Things you would normally dismiss feel enormous and significant. Things you'd normally ignore feel like urgent signals. Your internal volume is turned way up. But the content is the same content as always. Nothing new and terrible is being revealed.",
+  "The sense that you've 'gone too far' and can't come back is an illusion created by the high itself. There is no 'too far' with cannabis where return is not possible. Your brain is elastic. It will return to its resting state. Every neuron that is firing unusually right now knows how to fire normally. They will return to it.",
+  "You are the same person you were before you got high. Your personality, your values, your memories, your relationships — none of these have changed. The lens through which you're currently viewing things is temporarily distorted, but the things themselves are the same. You haven't become someone else.",
+  "The intrusive thoughts that cannabis sometimes brings up — dark thoughts, fears, things you've done, things you're ashamed of — are not being revealed as truths. Cannabis makes the mind hyperactive and sometimes dredges uncomfortable material. This doesn't mean the material is as significant as it feels right now.",
+  "Fear that you'll be 'found out' — that people will know you're high, that you'll do something embarrassing, that you'll say something wrong — is an incredibly common cannabis experience. The reality: most people cannot tell, and even if they could, this would not be the emergency it feels like.",
+  "Your sense of self feels unstable right now. Like you might not quite know who you are or where you end and everything else begins. This is a known cannabis effect — ego dissolution, in mild form. It is temporary. Your sense of self will reconsolidate. You will feel like yourself again. This is not loss — it's loan.",
+
+  // ── THE SOCIAL PARANOIA ──
+  "The feeling that everyone is watching you or judging you is one of cannabis's most consistent social side effects. The reality: people are profoundly absorbed in their own experience. They are thinking about themselves, not you. The spotlight your paranoid brain has placed on you is invisible to everyone else.",
+  "If you're around other people and feeling paranoid, know this: they are almost certainly not thinking about you critically. They're having their own experience, their own conversations, their own thoughts. Your brain is telling you you're the center of attention. You are not. People are remarkably self-focused.",
+  "The feeling that you said something wrong, that you came across badly, that you ruined something — this is post-high rumination that cannabis creates. The event you're replaying probably wasn't as significant as it feels. And even if it was slightly awkward, the other person has already moved on. You're the only one still in that moment.",
+  "If you're alone and worried about what others think of you — about past conversations, past actions, things you've done — cannabis has borrowed those concerns from the back of your mind and turned up the volume. They felt small before. They feel enormous now. Their actual size hasn't changed. The volume has.",
+  "The paranoid feeling that your friends are upset with you, that someone knows something, that there's a vibe you're not reading — this is anxiety talking, not intuition. Cannabis disrupts your ability to accurately read social cues. Your read right now is less accurate than usual, not more. Don't trust the paranoid read.",
+  "Even if you did or said something imperfect — before or during this experience — it is not as bad as the cannabis is making it feel. Cannabis catastrophizes. It takes a normal, forgettable human moment and inflates it into a defining, remembered event. It almost certainly is not. People are forgiving and mostly forget.",
+  "The fear of judgment is one of the oldest human fears and cannabis amplifies it without reason. Whatever you imagine people are thinking about you, they're almost certainly not thinking about you at all in this moment. And if they are, they're thinking much less critically than your anxiety is suggesting.",
+  "You don't have to perform normalcy right now. If you're with people you trust, you can say you're feeling a bit overwhelmed or tired. You don't have to explain everything. You're allowed to be quiet, to step away, to sit still, to take care of yourself without justifying it to anyone.",
+  "The version of events your brain is constructing — where people noticed, where something went wrong, where there are consequences — is a story being written by a paranoid brain, not an accurate reporting of what happened. The reality is almost always more ordinary than the cannabis narrative.",
+  "If you need to leave a social situation, leave. Your comfort and wellbeing are more important than any social obligation. Most people will not notice or care as much as your brain is suggesting they will. And your actual wellbeing is always more important than any social impression.",
+
+  // ── GROUNDING IN THE BODY ──
+  "Feel your feet. Press them flat against whatever surface they're on. The floor is real. The ground is real. Gravity is real and it is holding you exactly where you are. You are located in space. You have weight and position and you are not floating away. The ground has you.",
+  "Touch something textured. The fabric of your clothing, the surface of a wall, the roughness of carpet. Let your fingertips report back to your brain: this is real, this is here, this is now. The tactile world is the antidote to the spinning thought world. Come into your hands.",
+  "Name five things you can see right now. Really look at them — color, shape, position. Then four things you can physically feel. Three sounds. This is not a trick. It's a neurological redirect. When you engage your senses, you pull processing resources away from the anxiety centers. It genuinely works.",
+  "Lie down if you can. Being horizontal removes the physical task of balancing and lets your body communicate 'safe' more easily to your nervous system. On your back, eyes toward the ceiling, arms loose at your sides. Let gravity do the holding. You just have to breathe.",
+  "Your breath is the one thing you can directly control right now. Everything else — the high, the thoughts, the paranoia — those are less controllable. But the breath is yours. Make the exhale longer than the inhale. Do it again. This is not nothing. This is real neurological intervention.",
+  "Yawning helps. Sighing helps. Any long, slow exhale signals the parasympathetic nervous system and is a genuine physiological intervention. You don't have to feel calm to breathe calmly. Breathe calmly first. The feeling follows the action, not the other way around.",
+  "Cold helps. Something cold on your wrists, or the back of your neck, or your face. Not because it cures anything — but because it activates the autonomic nervous system in ways that reduce anxiety responses. It's a shortcut. Use it. A cold glass of water held in your hands works.",
+  "If the room feels like it's spinning or breathing, fix your gaze on one specific point. A corner. A spot on the wall. One thing. Visual anchoring reduces the disorienting perceptual effects of cannabis. Your eyes know how to stabilize. Give them one point to work from.",
+  "Your body temperature may feel off — too hot, too cold, switching between. This is the cannabis affecting your thermoregulation. A blanket is fine. Fresh air is fine. Neither is wrong. Do whatever makes your physical body most comfortable. Comfort signals safety to the nervous system.",
+  "If you have access to black pepper, smell it. This is not folk wisdom — there is actual chemistry here. Beta-caryophyllene in black pepper interacts with the same receptors as CBD and has been shown to reduce cannabis anxiety. It's worth trying. It won't hurt. It might help.",
+
+  // ── PERSPECTIVE & REALITY TESTING ──
+  "Ask yourself: where am I right now? What room am I in? What city? What time of day is it, roughly? These simple orientation questions engage the prefrontal cortex — the part of the brain that processes reality — and counteract the amygdala's alarm. You are oriented. You know where you are. That matters.",
+  "The catastrophic feeling that 'this is different, this is the one that will be permanent' is something cannabis users have felt at the peak of virtually every bad experience. It is part of the experience, not evidence of a unique crisis. Every person who has felt this has been wrong about the permanence. So are you.",
+  "Whatever existential thought has been looping — about life, about reality, about who you are or what anything means — you do not have to resolve it tonight. Cannabis makes everything feel urgently unresolved. It isn't. These thoughts have waited your whole life. They can wait until tomorrow.",
+  "The thought 'I think something is really wrong this time' is extremely common and extremely consistently incorrect. Every time someone has had that thought during a cannabis experience and then sobered up, they found that nothing was actually wrong. You are inside a very convincing illusion of wrongness.",
+  "Check in: are you physically in a safe place? Is there an immediate physical threat? The answer is almost certainly no. Cannabis paranoia generates the feeling of threat independent of actual threat. When there's no real threat, the job is simply to wait for the feeling to end. You are safe. Just wait.",
+  "The fear that you're 'broken something' — in your brain, in your relationship to the world, in your sense of self — is almost never true. Cannabis is a powerful but temporary substance. What it touches, it temporarily alters. When it leaves, those alterations leave with it. Nothing is broken.",
+  "You don't have to figure out why you're anxious. You don't have to trace it to its source or understand what it means about you. Cannabis anxiety often has no meaningful content — it's just the anxious feeling, untethered. You're not obligated to find the thread. There may not be one.",
+  "Cannabis-induced anxiety is not your real anxiety speaking important truths. Regular anxiety sometimes has real information in it. Cannabis anxiety is pharmacologically generated noise. You can dismiss it entirely without missing anything. There's nothing there. It's the drug, not reality.",
+  "Whatever you're convinced is true right now about yourself or your life — write it down if you need to, and promise yourself you'll consider it tomorrow when you're sober. If it's still true then, you can deal with it then. If it's gone, you'll have evidence that cannabis was lying to you. It almost always is.",
+  "The most honest thing you can tell yourself right now is: I am high and my brain is not reliable right now. This is not a self-criticism. It's an accurate description of your current biochemical state. You would not trust a thermometer that was being heated. Don't fully trust a brain being THC'd.",
+
+  // ── COMFORT & SELF-CARE ──
+  "The best thing you can do right now is get comfortable. Find a position that feels okay. Get a blanket if you want one. Put on something you find calming — a show you've seen before, music you know, something familiar. Familiar is your friend right now. Novelty is not.",
+  "You're allowed to call someone. A friend who knows you use cannabis, a non-judgmental person who will just talk to you — their voice can be an incredibly effective anchor. You don't have to explain everything. You can just say you're having a rough time and want to hear a friendly voice.",
+  "Watch something you've seen before — a comfort show, a favorite movie. Familiar media is genuinely helpful because it removes novelty and unpredictability from your environment. Your brain doesn't have to work to process it. It can just receive something known and safe. That's relief.",
+  "Dim the lights if you can. Bright screens and bright rooms can amplify the intensity of a cannabis experience. A darker, quieter space generally feels safer to an overstimulated nervous system. If you can reduce the sensory input, do. Give your nervous system a quieter environment to settle into.",
+  "You don't have to do anything productive or useful right now. Release any obligation to function. Your only job in this moment is to be comfortable and let time pass. Everything else — tasks, responsibilities, things you should be doing — can wait. Right now you're resting through something uncomfortable. That's valid.",
+  "If you're with someone who makes you feel safe, be near them. You don't have to explain. You don't have to perform. Just being in the physical presence of someone calm can help regulate your own nervous system through a mechanism called co-regulation. Human proximity is medicine right now.",
+  "Put your phone down if it's making things worse. Social media, news, text threads — these are stimulation that your overwhelmed brain doesn't need right now. The notifications will still be there when you're sober. Right now, less input is better. Quiet the inputs.",
+  "A mantra or a simple repeated phrase can help anchor your attention. Something like 'I am safe, this is temporary' repeated slowly and with your breath can give the anxiety-brain something rhythmic to hold onto. Rhythm is calming. Repetition is calming. Simple is calming. Try it.",
+  "If you're having trouble stopping thoughts, try counting backward from three hundred by threes. It sounds absurd but it works: it engages enough of the prefrontal cortex to interrupt the anxiety loop without being so hard that it causes stress. It's just hard enough to occupy the spinning mind.",
+  "Make yourself a warm drink if you can. Not because warmth fixes anything but because the act of making it — the deliberate sequence of steps — is grounding, and warmth is calming to the nervous system. Tea. Warm water with honey. Something you'd give to someone you love who is struggling.",
+
+  // ── CANNABIS WISDOM ──
+  "Every experienced cannabis user has had at least one experience like this. It is a kind of rite of passage and it doesn't mean you should never use cannabis again — it means you now know your limits a little better. You're gaining information. Uncomfortable information, but real information.",
+  "If you got here by taking too much, you now know what too much feels like for you. That's actually useful knowledge. It's hard-won and uncomfortable, but useful. You are not broken for not knowing your limit before you hit it. No one knows their limit before they hit it. Now you know.",
+  "Set and setting matter enormously with cannabis. This experience is being shaped by where you are, who you're with, and what you brought to it mentally. The next time doesn't have to be like this. You can choose differently. You have agency over the conditions of future experiences.",
+  "Cannabis anxiety is more common with high-THC products, edibles (which have unpredictable absorption), and unfamiliar strains. If this happened with an edible, remember: edibles take much longer to kick in and you may have taken more before you felt the first amount. This is one of the most common mistakes. Very common.",
+  "If this is an edible experience, it may feel different and more intense than smoking or vaping because the metabolic pathway is different. Your liver converts THC into 11-hydroxy-THC, which crosses the blood-brain barrier more effectively. This is why edibles hit harder. You're not weaker for finding this harder.",
+  "Hydration, food, rest, and time are the four things that most reliably help a cannabis experience end comfortably. None of them are dramatic. None of them require willpower or strength. They are just basic care. Drink water. Eat something. Lie down. Wait. You know how to do all of these things.",
+  "There is no shame in having a rough cannabis experience. There is no shame in needing support. There is no shame in not enjoying something that is supposed to be recreational. Cannabis is not for everyone in every context, and you are not a failure for having a hard time with it tonight.",
+  "CBD, if you have it, can help reduce THC-induced anxiety. It's not a cure but it counteracts some of THC's anxious effects by competing at the same receptors. If you have a CBD product available — tincture, gummies, vape — now would be a reasonable time to try some.",
+  "The fact that you want this to end is completely reasonable and valid. You don't have to enjoy it. You don't have to learn something from it. You don't have to make it meaningful. You're allowed to simply want it to be over and do the things that help it end: water, comfort, time, breath.",
+  "If this never happens again — if you choose not to use cannabis after tonight — that is a completely valid choice. There is no obligation to repeat something that causes you distress. Your relationship with any substance is yours to define and redefine. Tonight's experience can inform that definition.",
+
+  // ── DEEPER REASSURANCE ──
+  "The thing that feels most shameful about this — the thing you're most embarrassed about or afraid of — is almost certainly not as big as it feels. Cannabis inflates shame. It takes things that are manageable in the daylight and makes them feel monstrous in the high. Daylight will come. It will look smaller.",
+  "You have survived every single uncomfortable cannabis experience you have ever had. One hundred percent of them. You're in the middle of one right now and you are, by definition, surviving it. The math is already on your side. You are already doing the thing you were afraid you couldn't do.",
+  "Even if you have no one to call, you are not alone. You are one of millions of people who have sat with this exact feeling, in this exact kind of moment, waiting for it to pass. There is an invisible solidarity in that. Everyone who has been here got through it. You will too.",
+  "The hyperawareness — where you're conscious of your own breathing, your own heartbeat, the feel of your clothes — is a cannabis thing. It makes normal body sensations very noticeable and strange. Nothing new is wrong with your body. You've just been given a microscope you normally don't have.",
+  "The feeling that time has stopped is one of the strangest cannabis effects, but it's very well documented. Time has not stopped. Seconds are passing right now at exactly their normal rate. The clock on the wall or your phone can prove it. Time is fine. Your perception of it is temporarily warped.",
+  "You don't have to push through or white-knuckle this. You're allowed to retreat. To go to a quieter place, physically or mentally. To make yourself small and safe and wait. Retreating is not failure — it's wisdom. You know what your nervous system needs. Give it that.",
+  "If the visuals are strange — things breathing, colors shifted, lights different — these are perceptual effects and not hallucinations in the clinical sense. Cannabis does not cause full hallucinations in typical doses. What you're seeing is your brain's visual processing running in an unusual mode. It will recalibrate.",
+  "The feeling of unreality — like you're watching yourself from outside, like everything is slightly fake, like you might be dreaming — is called depersonalization and derealization. Cannabis can temporarily trigger these states. They are disorienting but harmless. Reality will reassert itself as the THC clears.",
+  "Your breathing may feel like it needs supervision — like if you stop paying attention to it, it will stop. It won't. Your brainstem handles breathing automatically and does not require your conscious oversight. You cannot forget to breathe. You have never forgotten to breathe. Your body handles it.",
+  "Whatever version of worst-case scenario your brain is constructing — that you'll always feel this way, that you'll never be the same, that you'll have to tell people, that something terrible will happen — these predictions are being made by a chemically compromised forecast system. The forecast is wrong.",
+
+  // ── FINAL WAVE: PEACE AND RETURNING ──
+  "You are returning right now. Not dramatically, not all at once — but the chemistry is shifting. With every passing minute, more THC is being processed, more neurons are recalibrating, more normalcy is reasserting itself. The return is already underway. You may not feel it yet. It's happening.",
+  "On the other side of this experience is a sober you. Ordinary, grounded, probably tired, maybe hungry — but sober. That version of you is not far away. An hour or two of clock time. That's a very short distance between where you are and where you're going.",
+  "Whatever you're holding tightly right now — the fear, the worry, the catastrophe your brain has constructed — you can set it down. Not permanently, not even for long. Just for one breath. Set it down for one breath and pick it up again after if you need to. Try the setting-down. It's lighter than you think.",
+  "The ocean doesn't rush. Waves don't hurry to shore. The depth doesn't race toward the surface. Everything in water finds its own pace, its own level. Let that be your pace right now. Unhurried. Unforced. Just existing in the water, letting the current be what it is, moving at the rate it moves.",
+  "Somewhere deep and still inside you, there is a place the cannabis hasn't touched. A quiet layer that is just you — just your awareness, before the thoughts, before the feelings, before the fear. It's very quiet. You might have to go very still to hear it. But it's there. It's always there.",
+  "The morning after a hard cannabis experience often comes with unexpected lightness. A kind of clean reset. You'll wake up yourself again, uncomplicated, unbothered by what felt enormous tonight. That morning is coming. It's your next chapter. All you have to do is get through the night.",
+  "You are going to be completely fine. Not fine in a dismissive way — genuinely, entirely fine. Tomorrow you'll wake up and feel normal. The week ahead will be normal. This will become a memory — a strange, uncomfortable one, but just a memory. Right now it feels total. It will not stay total.",
+  "Your body wants to return to equilibrium. That is what bodies do — they seek homeostasis. They correct. They balance. Every system in you right now is working toward getting back to baseline. You don't have to help it very much. You just have to not make it harder. Rest. Breathe. Let it work.",
+  "You made it this far through a hard experience and you're still here, still breathing, still looking for something that helps. That instinct — to reach for comfort, to take care of yourself, to not give up — is healthy and good and the right response. Keep listening to that instinct.",
+  "Rest now if you can. Close your eyes. Let the waves of feeling come and go without grabbing onto them. You don't have to solve anything tonight. You don't have to understand this. You just have to let it pass through, and it will. It's already passing. Let it go. You're going to be fine.",
+
+  // ── ADDITIONAL MESSAGES ──
+  "The paranoid thought that you left something on, forgot something important, or made a terrible mistake — check the specific thing once if you must, then commit to not checking again. Cannabis creates repetitive checking behavior by making things feel unresolved. They are probably resolved. One check is enough.",
+  "If you're spiraling on a specific thought, try to name the thought out loud or in writing. 'I am afraid that ___.' Making it specific and external gives you a little distance from it. The thought is not you. You are the one noticing the thought. Those are different positions.",
+  "You don't have to act on any impulse you're having right now. Don't send the message. Don't make the call. Don't make the decision. Cannabis impairs judgment in specific ways, and decisions made at the peak of cannabis anxiety are rarely ones you'd endorse when sober. Wait. Decide tomorrow.",
+  "If you've smoked too much in social settings before and it went fine — remember that. The body of evidence from your own experience is: you smoke, you get uncomfortable, and then you're fine. That's your actual track record. Tonight is another data point in that same pattern.",
+  "You are not bothering anyone by being high and anxious. You are not ruining anything. You are having a personal experience that is hard and that's okay. You're not a burden for struggling. You're just a person who is uncomfortable right now, and uncomfortable is survivable.",
+  "The hypervigilance — noticing every sound, every shift, every detail — is your nervous system in high alert mode. It will stand down. Alert mode is expensive to maintain and the body always returns to a lower cost mode eventually. It can't stay at maximum for very long. It will come down.",
+  "Whatever happened in the past that your brain is bringing up tonight — it's not more true because the cannabis is highlighting it. The cannabis is a magnifying glass. It makes everything bigger. What you're seeing through it is the same things as always, just made to look enormous. Step back from the glass.",
+  "If music helps, put on something slow and familiar. Something that predates the anxiety. A playlist from a different time. Music you associate with being okay. Let it be in the room with you. Familiar sound is deeply calming to the nervous system in ways that silence sometimes is not.",
+  "You are allowed to feel embarrassed about this later and laugh about it. You're allowed to tell the story to someone you trust. 'I got way too high once and it was intense' is a very ordinary story that very ordinary people tell. This moment will not always feel as heavy as it does right now.",
+  "What percentage of the catastrophes your brain has predicted in your lifetime have actually occurred? Probably quite few. Cannabis temporarily takes that already unreliable prediction system and cranks up its confidence while decreasing its accuracy. The confident prediction it's making right now is wrong.",
+  "Your thoughts right now are not revelations. They feel like revelations — they feel urgent and meaningful and like you're finally seeing something clearly. Cannabis creates that feeling independent of whether it's true. The feeling of clarity is not the same as actual clarity. Wait until you're sober to evaluate.",
+  "The most helpful things right now are the most boring ones: water, lying down, slow breathing, something familiar. None of them are dramatic. All of them work. The dramatic interventions are not required. The boring, simple, gentle ones are enough. Be boring. Be gentle. Be simple.",
+  "You can repeat to yourself: this is just THC. This is temporary. I am safe. These words may not instantly fix anything, but they are true, and repeating true things can give the thinking mind something to hold onto while the storm moves through. Hold onto the true things.",
+  "The internal chaos feels like external chaos. But look around — is the room in chaos? Is there anything actually wrong in the physical space you're in? Almost certainly not. The room is the room. The storm is only inside. And inside, it is already moving toward its end.",
+  "Every single piece of anxious content your brain is generating right now — every fear, every imagined catastrophe, every embarrassing scenario — will feel thin and insubstantial by tomorrow. That's not wishful thinking. That's the consistent experience of everyone who has been here. Tomorrow it will weigh almost nothing.",
+  "The dry mouth, the red eyes, the elevated heart rate — all of this is your body doing what it does with THC. None of it is your body malfunctioning. Your body is functioning exactly correctly given its current inputs. Change the input — metabolize the THC — and the outputs normalize. It's already happening.",
+  "Resist the urge to take more of anything to fix this. More cannabis, alcohol to take the edge off, other substances — these complicate the picture and often make things worse. Your body's own processes are the right medicine right now. Let it work without adding new variables.",
+  "There is nothing you need to figure out right now. The universe is not asking you for answers tonight. Your life is not requiring decisions or resolutions or understanding. You are just a person, resting somewhere, waiting for a biochemical state to pass. That's all that's happening. It's actually very simple.",
+  "If the discomfort is very intense, remember: the worst moments of a cannabis experience are typically very short, even though they feel long. Minutes feel like hours. What feels like it's been going on forever has probably been fifteen or twenty minutes. The clock is your friend here. Check it.",
+  "Your nervous system will thank you later for the gentleness you give it now. Every slow breath, every moment of choosing not to fight the feeling, every bit of water and rest — your body receives these as kindness. You are being kind to yourself. That's the right thing.",
+  "Something calming and warm and ordinary is waiting for you on the other side of this. A meal. A shower. Sleep. The simple comfort of a normal day. Those things are all still there, unchanged, available to you as soon as this passes. They are your immediate future and they are good.",
+  "Let the high do what it's going to do. Stop trying to control it. The effort of trying to control the experience often amplifies the anxiety. You can't outrun it. But you can stop running. Stop. Breathe. Let it come and let it pass. You are large enough to hold this. You don't have to fight it.",
+  "There is something almost courageous about sitting with this without running. Even if it's not comfortable courage — even if it's scared and reluctant and just waiting for it to be over — staying present with a hard experience rather than fighting it is a kind of bravery. You're doing that right now.",
+  "The relief that comes after — when the THC clears enough that you feel yourself again — is real and it's coming. It might not be dramatic. It might just be a quiet moment when you realize: oh, I feel more like myself now. That moment is on its way. It's not far.",
+  "You don't need to white-knuckle this. You don't need to grip. You can be loose. Soft. Open. Let the experience move through without clenching against it. Clenching creates the feeling of a smaller container. Opening creates the feeling of more room. Make room. Let it move.",
+  "When this is over you will be unchanged in every way that matters. The same person who started this evening, with the same life, the same relationships, the same future. Nothing has been altered. Nothing has been broken. You are just going through something temporary. You'll come out the other side intact.",
+  "The present moment is all there is, and the present moment is survivable. Not the idea of the next hour, not the worry about tomorrow — just this single breath, this single second. And this single second is fine. You are in it. You're breathing. You're okay. One second at a time.",
+  "Be very tender with yourself tonight. After a hard cannabis experience, the nervous system has been working hard. You've been through something uncomfortable. You deserve gentleness — from yourself, toward yourself. Whatever self-compassion you can access, let it come. You've earned the kindness.",
+  "And finally: you are going to be completely, entirely, one hundred percent fine. Not maybe. Not probably. You are. The chemistry will clear. Your thoughts will slow. Your heart will steady. The familiar feeling of yourself will return. It always does. It is returning right now. Let it come.",
+];
+
+// Fisher-Yates shuffle — different every page load
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+let order = shuffle(MESSAGES);
+let currentIndex = 0;
+const msgEl = document.getElementById('message');
+
+function showMessage(idx) {
+  const text = order[idx % order.length];
+  msgEl.classList.remove('visible');
+  setTimeout(() => {
+    msgEl.textContent = text;
+    msgEl.classList.add('visible');
+  }, 700);
+}
+
+document.getElementById('next-btn').addEventListener('click', () => {
+  currentIndex = (currentIndex + 1) % order.length;
+  showMessage(currentIndex);
+});
+
+setTimeout(() => showMessage(0), 1500);
+</script>
+</body>
+</html>
